@@ -34,7 +34,7 @@ spring:
       routes:
         # ── Auth routes ──────────────────────────────────────
         - id: auth-route
-          uri: http://localhost:8081
+          uri: ${BACKEND_HTTP_URL:http://localhost:8081}
           predicates:
             - Path=/auth/**
           filters:
@@ -45,7 +45,7 @@ spring:
 
         # ── Discussion routes ────────────────────────────────
         - id: discussions-route
-          uri: http://localhost:8081
+          uri: ${BACKEND_HTTP_URL:http://localhost:8081}
           predicates:
             - Path=/discussions/**
           filters:
@@ -56,55 +56,55 @@ spring:
 
         # ── Swagger / OpenAPI routes ──────────────────────────
         - id: swagger-route
-          uri: http://localhost:8081
+          uri: ${BACKEND_HTTP_URL:http://localhost:8081}
           predicates:
             - Path=/swagger-ui/**, /swagger-ui.html, /v3/api-docs/**, /v3/api-docs
 
         # ── Comments routes ──────────────────────────────────
         - id: comments-route
-          uri: http://localhost:8081
+          uri: ${BACKEND_HTTP_URL:http://localhost:8081}
           predicates:
             - Path=/comments/**
 
         # ── Categories routes ────────────────────────────────
         - id: categories-route
-          uri: http://localhost:8081
+          uri: ${BACKEND_HTTP_URL:http://localhost:8081}
           predicates:
             - Path=/categories/**
 
         # ── Search routes ────────────────────────────────────
         - id: search-route
-          uri: http://localhost:8081
+          uri: ${BACKEND_HTTP_URL:http://localhost:8081}
           predicates:
             - Path=/search/**
 
         # ── Notifications routes ─────────────────────────────
         - id: notifications-route
-          uri: http://localhost:8081
+          uri: ${BACKEND_HTTP_URL:http://localhost:8081}
           predicates:
             - Path=/notifications/**
 
         # ── Moderation routes ────────────────────────────────
         - id: moderation-route
-          uri: http://localhost:8081
+          uri: ${BACKEND_HTTP_URL:http://localhost:8081}
           predicates:
             - Path=/moderation/**
 
         # ── Users routes ─────────────────────────────────────
         - id: users-route
-          uri: http://localhost:8081
+          uri: ${BACKEND_HTTP_URL:http://localhost:8081}
           predicates:
             - Path=/users/**
 
         # ── WebSocket (SockJS) route ─────────────────────────
         - id: websocket-route
-          uri: ws://localhost:8081
+          uri: ${BACKEND_WS_URL:ws://localhost:8081}
           predicates:
             - Path=/ws/**
             - Header=Upgrade, (?i)websocket
 
         - id: websocket-http-route
-          uri: http://localhost:8081
+          uri: ${BACKEND_HTTP_URL:http://localhost:8081}
           predicates:
             - Path=/ws/**
 

@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: campusconnect-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: forumdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Chaithra@2007
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  mongodb:
+    image: mongo:6.0
+    container_name: campusconnect-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    restart: always
+
+  backend:
+    build:
+      context: ./BACKEND/backend
+      dockerfile: Dockerfile
+    container_name: campusconnect-backend
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres
+      - mongodb
+    environment:
+      spring.datasource.url: jdbc:postgresql://postgres:5432/forumdb
+      spring.datasource.username: postgres
+      spring.datasource.password: Chaithra@2007
+      spring.data.mongodb.uri: mongodb://mongodb:27017/forumdb
+      app.jwt.secret: forumAppSecretKey2024VeryLongSecretKeyForHS256Algorithm
+      app.jwt.expiration: "86400000"
+      app.cors.allowed-origins: "*"
+    restart: always
+
+  gateway:
+    build:
+      context: ./GATEWAY
+      dockerfile: Dockerfile
+    container_name: campusconnect-gateway
+    ports:
+      - "8000:8000"
+    depends_on:
+      - backend
+    environment:
+      BACKEND_HTTP_URL: http://backend:8081
+      BACKEND_WS_URL: ws://backend:8081
+    restart: always
+
+volumes:
+  postgres_data:
+  mongodb_data:
