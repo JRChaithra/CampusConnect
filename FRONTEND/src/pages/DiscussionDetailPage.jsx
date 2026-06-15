@@ -189,7 +189,7 @@ export const DiscussionDetailPage = () => {
 
   const isAuthor = currentUser?.id === post?.authorId;
   const isAdmin = currentUser?.roles?.includes('ROLE_ADMIN');
-  const isModerator = currentUser?.roles?.some(r => ['ROLE_ADMIN', 'ROLE_CREATOR'].includes(r));
+  const isModerator = currentUser?.roles?.some(r => ['ROLE_ADMIN', 'ROLE_CREATOR', 'ROLE_MODERATOR'].includes(r));
 
   if (loading || !post) {
     return <SkeletonLoader type="discussion" />;

@@ -31,6 +31,10 @@ public class Users {
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @Column(name = "is_private")
+    private Boolean isPrivate = false;
+
+
     public Users() {
         // Default constructor required by JPA
     }
@@ -88,5 +92,43 @@ public class Users {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Boolean getIsPrivate() {
+        if (roles != null) {
+            if (roles.contains("ROLE_ADMIN")) {
+                return false;
+            }
+            if (roles.contains("ROLE_MODERATOR")) {
+                return true;
+            }
+        }
+        return isPrivate;
+    }
+
+    public void setIsPrivate(Boolean isPrivate) {
+        if (this.roles != null) {
+            if (this.roles.contains("ROLE_ADMIN")) {
+                this.isPrivate = false;
+                return;
+            }
+            if (this.roles.contains("ROLE_MODERATOR")) {
+                this.isPrivate = true;
+                return;
+            }
+        }
+        this.isPrivate = isPrivate;
+    }
+
+    @PrePersist
+    @PreUpdate
+    public void validatePrivacyStatus() {
+        if (roles != null) {
+            if (roles.contains("ROLE_ADMIN")) {
+                this.isPrivate = false;
+            } else if (roles.contains("ROLE_MODERATOR")) {
+                this.isPrivate = true;
+            }
+        }
     }
 }

@@ -14,6 +14,7 @@ import SemanticSearchPage from '../pages/SemanticSearchPage';
 import NotificationsPage from '../pages/NotificationsPage';
 import SavedPostsPage from '../pages/SavedPostsPage';
 import AdminDashboard from '../pages/AdminDashboard';
+import UsersDirectoryPage from '../pages/UsersDirectoryPage';
 
 export const AppRoutes = () => {
   return (
@@ -28,6 +29,7 @@ export const AppRoutes = () => {
         <Route path="discussions/:id" element={<DiscussionDetailPage />} />
         <Route path="profile/:userId" element={<UserProfilePage />} />
         <Route path="search" element={<SemanticSearchPage />} />
+        <Route path="users" element={<UsersDirectoryPage />} />
 
         {/* Authenticated User Protected Views */}
         <Route 

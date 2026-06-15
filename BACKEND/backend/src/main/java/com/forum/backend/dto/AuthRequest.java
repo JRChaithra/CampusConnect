@@ -6,6 +6,8 @@ public class AuthRequest {
     private String password;
     private String role;
 
+    private Boolean isPrivate;
+
     public AuthRequest() {
         // Default constructor
     }
@@ -40,5 +42,13 @@ public class AuthRequest {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public Boolean getIsPrivate() {
+        return isPrivate;
+    }
+
+    public void setIsPrivate(Boolean isPrivate) {
+        this.isPrivate = isPrivate;
     }
 }

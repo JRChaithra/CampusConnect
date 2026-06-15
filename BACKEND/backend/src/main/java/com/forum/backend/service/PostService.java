@@ -22,6 +22,7 @@ public class PostService {
     @Autowired private PostLikeRepository postLikeRepository;
     @Autowired private SavedPostRepository savedPostRepository;
     @Autowired private EmbeddingService embeddingService;
+    @Autowired private FollowRepository followRepository;
 
     // ── Create ──────────────────────────────────────────────
     @Transactional
@@ -53,27 +54,27 @@ public class PostService {
         Pageable pageable = PageRequest.of(page, size,
                 Sort.by(Sort.Direction.DESC, "createdAt"));
 
+        Users currentUser = email != null
+                ? usersRepository.findByEmail(email).orElse(null) : null;
+
         Page<Posts> posts;
 
         if (categorySlug != null && !categorySlug.isBlank()) {
             Category cat = categoryRepository.findBySlug(categorySlug)
                     .orElseThrow(() -> new RuntimeException("Category not found"));
             if ("trending".equalsIgnoreCase(sortBy)) {
-                posts = postsRepository.findTrendingByCategory(cat,
+                posts = postsRepository.findTrendingFeedByCategory(cat, currentUser,
                         PageRequest.of(page, size));
             } else {
-                posts = postsRepository.findByCategory(cat, pageable);
+                posts = postsRepository.findFeedByCategory(cat, currentUser, pageable);
             }
         } else {
             if ("trending".equalsIgnoreCase(sortBy)) {
-                posts = postsRepository.findTrending(PageRequest.of(page, size));
+                posts = postsRepository.findTrendingFeed(currentUser, PageRequest.of(page, size));
             } else {
-                posts = postsRepository.findAll(pageable);
+                posts = postsRepository.findFeed(currentUser, pageable);
             }
         }
-
-        Users currentUser = email != null
-                ? usersRepository.findByEmail(email).orElse(null) : null;
 
         return posts.map(p -> toResponse(p, currentUser,
                 isLiked(p, currentUser), isSaved(p, currentUser)));
@@ -84,6 +85,8 @@ public class PostService {
     public PostResponse getPost(Long id, String email) {
         Posts post = postsRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
+
+        checkProfileAccess(post.getAuthor(), email);
 
         // Increment view count
         post.setViewCount(post.getViewCount() + 1);
@@ -98,42 +101,85 @@ public class PostService {
 
     // ── Read (by user) ───────────────────────────────────────
     @Transactional(readOnly = true)
-    public Page<PostResponse> getPostsByUser(Long userId, int page, int size) {
+    public Page<PostResponse> getPostsByUser(Long userId, int page, int size, String currentEmail) {
         Users author = usersRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+
+        checkProfileAccess(author, currentEmail);
+
         Pageable pageable = PageRequest.of(page, size,
                 Sort.by(Sort.Direction.DESC, "createdAt"));
+        
+        Users currentUser = currentEmail != null
+                ? usersRepository.findByEmail(currentEmail).orElse(null) : null;
+
         return postsRepository.findByAuthor(author, pageable)
-                .map(p -> toResponse(p, null, false, false));
+                .map(p -> toResponse(p, currentUser, isLiked(p, currentUser), isSaved(p, currentUser)));
     }
 
     @Transactional(readOnly = true)
-    public Page<PostResponse> getPinnedPostsByUser(Long userId, int page, int size) {
+    public Page<PostResponse> getPinnedPostsByUser(Long userId, int page, int size, String currentEmail) {
         Users author = usersRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+
+        checkProfileAccess(author, currentEmail);
+
         Pageable pageable = PageRequest.of(page, size,
                 Sort.by(Sort.Direction.DESC, "createdAt"));
+
+        Users currentUser = currentEmail != null
+                ? usersRepository.findByEmail(currentEmail).orElse(null) : null;
+
         return postsRepository.findByAuthorAndIsPinnedTrue(author, pageable)
-                .map(p -> toResponse(p, author, isLiked(p, author), isSaved(p, author)));
+                .map(p -> toResponse(p, currentUser, isLiked(p, currentUser), isSaved(p, currentUser)));
     }
 
     @Transactional(readOnly = true)
-    public Page<PostResponse> getSavedPostsByUser(Long userId, int page, int size) {
+    public Page<PostResponse> getSavedPostsByUser(Long userId, int page, int size, String currentEmail) {
         Users user = usersRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+
+        checkProfileAccess(user, currentEmail);
+
         Pageable pageable = PageRequest.of(page, size);
+
+        Users currentUser = currentEmail != null
+                ? usersRepository.findByEmail(currentEmail).orElse(null) : null;
+
         return savedPostRepository.findSavedPostsByUser(user, pageable)
-                .map(p -> toResponse(p, user, isLiked(p, user), true));
+                .map(p -> toResponse(p, currentUser, isLiked(p, currentUser), true));
     }
 
     @Transactional(readOnly = true)
-    public Page<PostResponse> getLikedPostsByUser(Long userId, int page, int size) {
+    public Page<PostResponse> getLikedPostsByUser(Long userId, int page, int size, String currentEmail) {
         Users user = usersRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+
+        checkProfileAccess(user, currentEmail);
+
         Pageable pageable = PageRequest.of(page, size);
+
+        Users currentUser = currentEmail != null
+                ? usersRepository.findByEmail(currentEmail).orElse(null) : null;
+
         return postLikeRepository.findLikedPostsByUser(user, pageable)
-                .map(p -> toResponse(p, user, true, isSaved(p, user)));
+                .map(p -> toResponse(p, currentUser, true, isSaved(p, currentUser)));
     }
+
+    private void checkProfileAccess(Users author, String currentEmail) {
+        if (Boolean.TRUE.equals(author.getIsPrivate())) {
+            Users currentUser = currentEmail != null
+                    ? usersRepository.findByEmail(currentEmail).orElse(null) : null;
+            boolean isOwner = currentUser != null && currentUser.getId().equals(author.getId());
+            boolean isAdmin = currentUser != null && currentUser.getRoles().contains("ROLE_ADMIN");
+            boolean isFollower = currentUser != null && followRepository.existsByFollowerAndFollowing(currentUser, author);
+            boolean isModerator = author.getRoles().contains("ROLE_MODERATOR");
+            if (!isOwner && !isAdmin && (!isFollower || isModerator)) {
+                throw new RuntimeException("This profile is private.");
+            }
+        }
+    }
+
 
     // ── Update ───────────────────────────────────────────────
     @Transactional

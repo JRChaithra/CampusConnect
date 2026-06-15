@@ -207,7 +207,7 @@ export const HomePage = () => {
   };
 
   const isAdmin = currentUser?.roles?.includes('ROLE_ADMIN');
-  const isModerator = currentUser?.roles?.some(r => ['ROLE_ADMIN', 'ROLE_CREATOR'].includes(r));
+  const isModerator = currentUser?.roles?.some(r => ['ROLE_ADMIN', 'ROLE_CREATOR', 'ROLE_MODERATOR'].includes(r));
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

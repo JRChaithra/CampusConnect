@@ -56,32 +56,40 @@ public class PostsController {
     public Page<PostResponse> getPostsByUser(
             @PathVariable Long userId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return postService.getPostsByUser(userId, page, size);
+            @RequestParam(defaultValue = "10") int size,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        String email = userDetails != null ? userDetails.getUsername() : null;
+        return postService.getPostsByUser(userId, page, size, email);
     }
 
     @GetMapping("/user/{userId}/pinned")
     public Page<PostResponse> getPinnedPostsByUser(
             @PathVariable Long userId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return postService.getPinnedPostsByUser(userId, page, size);
+            @RequestParam(defaultValue = "10") int size,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        String email = userDetails != null ? userDetails.getUsername() : null;
+        return postService.getPinnedPostsByUser(userId, page, size, email);
     }
 
     @GetMapping("/user/{userId}/saved")
     public Page<PostResponse> getSavedPostsByUser(
             @PathVariable Long userId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return postService.getSavedPostsByUser(userId, page, size);
+            @RequestParam(defaultValue = "10") int size,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        String email = userDetails != null ? userDetails.getUsername() : null;
+        return postService.getSavedPostsByUser(userId, page, size, email);
     }
 
     @GetMapping("/user/{userId}/liked")
     public Page<PostResponse> getLikedPostsByUser(
             @PathVariable Long userId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return postService.getLikedPostsByUser(userId, page, size);
+            @RequestParam(defaultValue = "10") int size,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        String email = userDetails != null ? userDetails.getUsername() : null;
+        return postService.getLikedPostsByUser(userId, page, size, email);
     }
 
     // ── GET /discussions/saved ───────────────────────────────

@@ -12,7 +12,7 @@ import {
   Menu, X, BookOpen, Layers, PlusSquare, Bookmark, ShieldAlert, Laptop,
   Binary, GitFork, Cloud, Database, Cpu, Globe, Smartphone, Shield,
   Brain, Network, Share2, Code2, BarChart3, Gamepad2, HardDrive,
-  CheckSquare, Coins, Palette, MessageCircle, AlertCircle
+  CheckSquare, Coins, Palette, MessageCircle, AlertCircle, Users
 } from 'lucide-react';
 
 const CATEGORY_ICONS = {
@@ -171,6 +171,17 @@ export const MainLayout = () => {
             >
               <Search size={18} />
               <span>Semantic Search</span>
+            </button>
+            <button 
+              onClick={() => navigate('/users')}
+              className={`w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border border-transparent ${
+                location.pathname === '/users'
+                  ? 'bg-primary/10 border-l-4 border-primary text-primary font-bold shadow-sm shadow-primary/5 dark:shadow-primary/15'
+                  : 'text-neutral-600 hover:text-neutral-900 hover:bg-white/40 dark:text-neutral-400 dark:hover:text-neutral-100 dark:hover:bg-neutral-900/40'
+              }`}
+            >
+              <Users size={18} />
+              <span>Campus Directory</span>
             </button>
             {isAuthenticated && (
               <>

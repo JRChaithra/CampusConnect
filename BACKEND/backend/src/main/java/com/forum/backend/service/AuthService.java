@@ -34,6 +34,7 @@ public class AuthService {
                 request.getEmail(),
                 passwordEncoder.encode(request.getPassword())
         );
+        user.setIsPrivate(request.getIsPrivate() != null ? request.getIsPrivate() : false);
 
         // Auto-assign roles for demo registration purposes
         String selectedRole = request.getRole();
@@ -44,6 +45,8 @@ public class AuthService {
                 user.getRoles().add("ROLE_CREATOR");
             } else if (selectedRole.equals("creator")) {
                 user.getRoles().add("ROLE_CREATOR");
+            } else if (selectedRole.equals("moderator")) {
+                user.getRoles().add("ROLE_MODERATOR");
             }
         } else {
             // fallback
@@ -52,6 +55,8 @@ public class AuthService {
                 user.getRoles().add("ROLE_CREATOR");
             } else if (request.getEmail().toLowerCase().contains("creator")) {
                 user.getRoles().add("ROLE_CREATOR");
+            } else if (request.getEmail().toLowerCase().contains("moderator")) {
+                user.getRoles().add("ROLE_MODERATOR");
             }
         }
 
@@ -59,7 +64,7 @@ public class AuthService {
 
         String token = jwtUtil.generateToken(user.getEmail());
         return new AuthResponse(token, token, user.getId(),
-                user.getUsername(), user.getEmail(), user.getRoles());
+                user.getUsername(), user.getEmail(), user.getRoles(), user.getIsPrivate());
     }
 
     public AuthResponse login(AuthRequest request) {
@@ -72,6 +77,6 @@ public class AuthService {
 
         String token = jwtUtil.generateToken(user.getEmail());
         return new AuthResponse(token, token, user.getId(),
-                user.getUsername(), user.getEmail(), user.getRoles());
+                user.getUsername(), user.getEmail(), user.getRoles(), user.getIsPrivate());
     }
 }

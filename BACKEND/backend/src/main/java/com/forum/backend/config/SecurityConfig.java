@@ -55,10 +55,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/categories/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/comments/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/search/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/users/**").permitAll()
                 .requestMatchers("/ws/**").permitAll()
-                // Admin only
+                // Admin / Moderator only
                 .requestMatchers("/moderation/**").hasAnyRole("ADMIN", "CREATOR")
                 .requestMatchers(HttpMethod.DELETE, "/categories/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/discussions/*/pin").hasAnyRole("ADMIN", "CREATOR", "MODERATOR")
                 // Everything else requires auth
                 .anyRequest().authenticated()
             )

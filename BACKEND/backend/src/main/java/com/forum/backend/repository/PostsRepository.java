@@ -25,4 +25,22 @@ public interface PostsRepository extends JpaRepository<Posts, Long> {
     List<Posts> findByIdIn(List<Long> ids);
 
     Page<Posts> findByAuthorAndIsPinnedTrue(Users author, Pageable pageable);
+
+    @Query("SELECT p FROM Posts p WHERE p.author.isPrivate = false OR p.author = :currentUser OR (p.author IN (SELECT f.following FROM Follow f WHERE f.follower = :currentUser) AND NOT ('ROLE_MODERATOR' MEMBER OF p.author.roles))")
+    Page<Posts> findFeed(Users currentUser, Pageable pageable);
+
+    @Query("SELECT p FROM Posts p WHERE p.category = :category AND (p.author.isPrivate = false OR p.author = :currentUser OR (p.author IN (SELECT f.following FROM Follow f WHERE f.follower = :currentUser) AND NOT ('ROLE_MODERATOR' MEMBER OF p.author.roles)))")
+    Page<Posts> findFeedByCategory(Category category, Users currentUser, Pageable pageable);
+
+    @Query("SELECT p FROM Posts p WHERE p.author.isPrivate = false OR p.author = :currentUser OR (p.author IN (SELECT f.following FROM Follow f WHERE f.follower = :currentUser) AND NOT ('ROLE_MODERATOR' MEMBER OF p.author.roles)) ORDER BY p.likeCount DESC, p.commentCount DESC, p.createdAt DESC")
+    Page<Posts> findTrendingFeed(Users currentUser, Pageable pageable);
+
+    @Query("SELECT p FROM Posts p WHERE p.category = :category AND (p.author.isPrivate = false OR p.author = :currentUser OR (p.author IN (SELECT f.following FROM Follow f WHERE f.follower = :currentUser) AND NOT ('ROLE_MODERATOR' MEMBER OF p.author.roles))) ORDER BY p.likeCount DESC, p.commentCount DESC")
+    Page<Posts> findTrendingFeedByCategory(Category category, Users currentUser, Pageable pageable);
+
+
+    long countByAuthor(Users author);
+
+    @Query("SELECT COALESCE(SUM(p.likeCount), 0) FROM Posts p WHERE p.author = :author")
+    long sumLikeCountByAuthor(Users author);
 }

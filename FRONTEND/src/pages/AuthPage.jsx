@@ -20,6 +20,7 @@ export const AuthPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [isPrivate, setIsPrivate] = useState(false);
   const [validationError, setValidationError] = useState('');
 
   const navigate = useNavigate();
@@ -91,7 +92,8 @@ export const AuthPage = () => {
         const res = await api.post('/auth/register', {
           username,
           email,
-          password
+          password,
+          isPrivate
         });
 
         // Backend returns AuthResponse: { token, refreshToken, userId, username, email, roles }
@@ -251,6 +253,22 @@ export const AuthPage = () => {
                 className="w-full pl-11 pr-4 py-3 border border-border bg-white/50 dark:bg-neutral-900/40 rounded-xl outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/10 transition-all font-semibold placeholder-neutral-400 text-sm text-foreground"
                 required
               />
+            </div>
+          )}
+
+          {isRegister && (
+            <div className="relative">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+                <Shield size={18} />
+              </span>
+              <select
+                value={isPrivate ? 'private' : 'public'}
+                onChange={(e) => setIsPrivate(e.target.value === 'private')}
+                className="w-full pl-11 pr-4 py-3 border border-border bg-white/50 dark:bg-neutral-900/40 rounded-xl outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/10 transition-all font-semibold text-sm text-foreground appearance-none cursor-pointer"
+              >
+                <option value="public" className="bg-white dark:bg-neutral-900 text-foreground">Public Account (Posts visible to everyone)</option>
+                <option value="private" className="bg-white dark:bg-neutral-900 text-foreground">Private Account (Posts visible only to you)</option>
+              </select>
             </div>
           )}
 

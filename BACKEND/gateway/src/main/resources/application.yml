@@ -8,8 +8,7 @@ spring:
   cloud:
     gateway:
       default-filters:
-        - RemoveResponseHeader=Access-Control-Allow-Origin
-        - RemoveResponseHeader=Access-Control-Allow-Credentials
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_UNIQUE
       globalcors:
         corsConfigurations:
           '[/**]':
@@ -87,11 +86,24 @@ spring:
           predicates:
             - Path=/moderation/**
 
+        # ── Users routes ─────────────────────────────────────
+        - id: users-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/users/**
+
         # ── WebSocket (SockJS) route ─────────────────────────
         - id: websocket-route
           uri: ws://localhost:8081
           predicates:
             - Path=/ws/**
+            - Header=Upgrade, (?i)websocket
+
+        - id: websocket-http-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/ws/**
+
 
 # Actuator
 management:
