@@ -1,0 +1,30 @@
+# Node.js / Frontend
+node_modules/
+dist/
+.env.local
+.env.production
+.env.development
+*.log
+
+# Maven / Spring Boot
+target/
+*.class
+.mvn/
+.settings/
+.project
+.classpath
+.factorypath
+.metadata/
+bin/
+
+# Python / FastAPI
+.venv/
+__pycache__/
+*.pyc
+
+# IDEs & System
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+oracleJdk-26/

@@ -1,0 +1,108 @@
+server:
+  port: 8000
+
+spring:
+  application:
+    name: forum-gateway
+
+  cloud:
+    gateway:
+      default-filters:
+        - RemoveResponseHeader=Access-Control-Allow-Origin
+        - RemoveResponseHeader=Access-Control-Allow-Credentials
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:5173"
+              - "http://localhost:5174"
+              - "http://localhost:5175"
+              - "http://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+
+      routes:
+        # ── Auth routes ──────────────────────────────────────
+        - id: auth-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/auth/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: authCircuitBreaker
+                fallbackUri: forward:/fallback
+
+        # ── Discussion routes ────────────────────────────────
+        - id: discussions-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/discussions/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: discussionsCircuitBreaker
+                fallbackUri: forward:/fallback
+
+        # ── Swagger / OpenAPI routes ──────────────────────────
+        - id: swagger-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/swagger-ui/**, /swagger-ui.html, /v3/api-docs/**, /v3/api-docs
+
+        # ── Comments routes ──────────────────────────────────
+        - id: comments-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/comments/**
+
+        # ── Categories routes ────────────────────────────────
+        - id: categories-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/categories/**
+
+        # ── Search routes ────────────────────────────────────
+        - id: search-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/search/**
+
+        # ── Notifications routes ─────────────────────────────
+        - id: notifications-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/notifications/**
+
+        # ── Moderation routes ────────────────────────────────
+        - id: moderation-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/moderation/**
+
+        # ── WebSocket (SockJS) route ─────────────────────────
+        - id: websocket-route
+          uri: ws://localhost:8081
+          predicates:
+            - Path=/ws/**
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, gateway
+  endpoint:
+    gateway:
+      enabled: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO

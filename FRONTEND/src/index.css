@@ -1,0 +1,144 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;        /* Slate Gray Light */
+    --foreground: 224 71.4% 4.1%;    /* Deep Navy Black */
+    --card: 0 0% 100%;               /* Crisp White */
+    --primary: 193 95% 42%;          /* Vibrant Cyan */
+    --primary-hover: 193 95% 34%;
+    --accent: 193 95% 96%;
+    --border: 220 13% 91%;           /* Soft Gray Border */
+  }
+
+  .dark {
+    --background: 222 47% 4.5%;      /* Premium Space Blue-Black */
+    --foreground: 210 20% 98%;       /* Slate White */
+    --card: 222 40% 7.5%;            /* Space Blue Card */
+    --primary: 185 100% 48%;         /* Neon Cyan */
+    --primary-hover: 185 100% 38%;
+    --accent: 222 40% 10.5%;
+    --border: 222 30% 12.5%;         /* Darker Gray Border */
+  }
+
+  body {
+    @apply bg-background text-foreground transition-colors duration-300 font-sans antialiased overflow-x-hidden;
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.03) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.03) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-image: 
+      radial-gradient(at 5% 5%, rgba(6, 182, 212, 0.07) 0px, transparent 45%),
+      radial-gradient(at 95% 5%, rgba(59, 130, 246, 0.07) 0px, transparent 45%),
+      radial-gradient(at 50% 90%, rgba(6, 182, 212, 0.02) 0px, transparent 50%);
+  }
+}
+
+/* Premium Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-background;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-border rounded-full hover:bg-neutral-400 dark:hover:bg-neutral-600 transition-colors;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.03);
+}
+
+.dark .glass {
+  background: rgba(10, 10, 15, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.glass-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(6, 182, 212, 0.35);
+  box-shadow: 0 12px 40px -10px rgba(6, 182, 212, 0.12);
+}
+
+.dark .glass-hover:hover {
+  border-color: rgba(6, 182, 212, 0.25);
+  box-shadow: 0 12px 40px -10px rgba(6, 182, 212, 0.25);
+}
+
+/* Rich Text Editor Styling Fallbacks */
+.rich-content p {
+  @apply mb-4 leading-relaxed;
+}
+.rich-content h1 {
+  @apply text-2xl font-bold mb-4 mt-6;
+}
+.rich-content h2 {
+  @apply text-xl font-semibold mb-3 mt-5;
+}
+.rich-content ul {
+  @apply list-disc list-inside mb-4 pl-4;
+}
+.rich-content ol {
+  @apply list-decimal list-inside mb-4 pl-4;
+}
+.rich-content blockquote {
+  @apply border-l-4 border-primary pl-4 italic my-4 bg-accent/40 py-2 pr-2 rounded-r-md;
+}
+.rich-content pre {
+  @apply bg-neutral-900 text-neutral-100 p-4 rounded-lg overflow-x-auto my-4 font-mono text-sm leading-relaxed;
+}
+.rich-content code {
+  @apply bg-neutral-100 dark:bg-neutral-800 text-primary px-1.5 py-0.5 rounded font-mono text-sm;
+}
+.rich-content a {
+  @apply text-primary hover:underline font-medium;
+}
+
+/* Micro-animations */
+@keyframes slideUp {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pulseSlow {
+  0%, 100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulseSlow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
